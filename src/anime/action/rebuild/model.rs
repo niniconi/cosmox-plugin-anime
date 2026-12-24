@@ -55,6 +55,8 @@ pub(crate) struct ExtraDir {
 #[derive(Debug, Default)]
 pub(crate) struct ParsedSeries {
     pub(crate) name: String,
+    /// Stable source directory URL used as the host-side origin key.
+    pub(crate) origin_key: String,
     pub(crate) seasons: BTreeMap<u32, ParsedSeason>,
     pub(crate) unknown: Vec<ParsedFile>,
     /// DFS pre-order; delete in reverse (deepest first).

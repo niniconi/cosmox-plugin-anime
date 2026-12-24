@@ -1,7 +1,9 @@
 /// Whitelist of video extensions. Episode match functions reject any
 /// name not ending in one of these, so non-video files (subtitles,
 /// images, fonts, ...) are never parsed as episodes.
-pub(crate) const VIDEO_EXTS: &[&str] = &[".mkv", ".mp4", ".avi", ".m2ts"];
+pub(crate) const VIDEO_EXTS: &[&str] = &[
+    ".mkv", ".mp4", ".avi", ".m2ts", ".ts", ".m4v", ".webm", ".mov", ".wmv", ".rmvb",
+];
 
 /// Whitelist of subtitle extensions. Subtitle files mirror video naming
 /// (`Show S2E1.ass`), so low-confidence season rules may fire on them,

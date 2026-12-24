@@ -31,7 +31,14 @@ fn parse_digits(s: &str) -> Option<u32> {
 }
 
 static DASH_NUMBER: EpisodeMarker = EpisodeMarker {
-    re: regex!(r"(?i)\s*-\s*(\d+)\s*(?:\[|\()"),
+    re: regex!(r"(?i)\s*-\s*(\d+)(?:\s*(?:\[|\(|\.|$))"),
+    to_number: parse_digits,
+};
+
+/// `S01E02` style: season and episode in one token. The season matcher
+/// handles the leading `S01`, this marker extracts the episode number.
+static SEASON_EPISODE: EpisodeMarker = EpisodeMarker {
+    re: regex!(r"(?i)(?:^|\W)s\d+e(\d+)(?:\W|$)"),
     to_number: parse_digits,
 };
 
@@ -54,6 +61,7 @@ static TV_EPISODE: EpisodeMarker = EpisodeMarker {
 
 /// Marker order = the order `strip_episode_markers` tries them in.
 static EPISODE_MARKERS: &[&EpisodeMarker] = &[
+    &SEASON_EPISODE,
     &DASH_NUMBER,
     &CHINESE_EPISODE,
     &BRACKETED_EPISODE,
@@ -92,6 +100,16 @@ pub(crate) fn match_episode_bracketed(name: &str) -> Option<MatchResult> {
         .map(|n| MatchResult { number: Some(n) })
 }
 
+/// Rule: `S01E02`-style markers.
+pub(crate) fn match_episode_season_episode(name: &str) -> Option<MatchResult> {
+    if !is_video_file(name) {
+        return None;
+    }
+    SEASON_EPISODE
+        .number(name)
+        .map(|n| MatchResult { number: Some(n) })
+}
+
 /// Rule: `.TV 02`-style markers.
 pub(crate) fn match_episode_tv(name: &str) -> Option<MatchResult> {
     if !is_video_file(name) {
@@ -118,5 +136,22 @@ pub(crate) fn strip_episode_markers(name: &str) -> String {
         name.trim().to_string()
     } else {
         cleaned
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn matches_season_episode_marker() {
+        let m = match_episode_season_episode("Show S01E02 [1080p].mkv").unwrap();
+        assert_eq!(m.number, Some(2));
+    }
+
+    #[test]
+    fn matches_dash_number_without_bracket() {
+        let m = match_episode_dash_number("Show - 02.mkv").unwrap();
+        assert_eq!(m.number, Some(2));
     }
 }

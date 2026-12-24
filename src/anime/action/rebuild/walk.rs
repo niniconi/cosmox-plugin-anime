@@ -224,10 +224,20 @@ pub(crate) fn parse_series(view: MetadataView, root_id: u64) -> ParsedSeries {
     // number itself is already inherited into files by `walk` via the
     // root's DIR_RULES classification, so it is intentionally discarded.
     let title = strip_season_markers(&cleaned);
-    let display_name = if title.is_empty() { name } else { title };
+    let display_name = if title.is_empty() {
+        name.clone()
+    } else {
+        title
+    };
 
+    let origin_key = view
+        .query::<()>(&root_key)
+        .map(|meta| meta.url)
+        .filter(|url| !url.is_empty())
+        .unwrap_or_else(|| format!("anime:dir:{name}"));
     let mut series = ParsedSeries {
         name: display_name,
+        origin_key,
         ..Default::default()
     };
     walk(
@@ -270,6 +280,11 @@ pub(crate) fn merge_series(list: Vec<ParsedSeries>) -> Vec<ParsedSeries> {
     for series in list {
         if let Some(&i) = index.get(&series.name) {
             let target = &mut merged[i];
+            if !series.origin_key.is_empty()
+                && (target.origin_key.is_empty() || series.origin_key < target.origin_key)
+            {
+                target.origin_key = series.origin_key.clone();
+            }
             log::debug!(
                 "merge '{}' into existing series ({} seasons)",
                 series.name,

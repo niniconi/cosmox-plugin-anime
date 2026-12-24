@@ -38,6 +38,10 @@ fn parse_roman_digits(s: &str) -> Option<u32> {
     s.parse::<u32>().ok().or_else(|| roman_digit(s))
 }
 
+static SEASON_EPISODE: SeasonMarker = SeasonMarker {
+    re: regex!(r"(?i)(?:^|\W)s(\d+)e\d+(?:\W|$)"),
+    to_number: parse_digits,
+};
 static S_NUMBER: SeasonMarker = SeasonMarker {
     re: regex!(r"(?i)(?:^|\W)s(\d+)(?:\W|$)"),
     to_number: parse_digits,
@@ -61,12 +65,20 @@ static NUMBERED_PREFIX: SeasonMarker = SeasonMarker {
 
 /// Marker order = the order `strip_season_markers` tries them in.
 static SEASON_MARKERS: &[&SeasonMarker] = &[
+    &SEASON_EPISODE,
     &S_NUMBER,
     &CHINESE_SEASON,
     &ENGLISH_SEASON,
     &PART_MARKER,
     &NUMBERED_PREFIX,
 ];
+
+/// Rule: `S01E02`-style season markers.
+pub(crate) fn match_season_episode(name: &str) -> Option<MatchResult> {
+    SEASON_EPISODE
+        .number(name)
+        .map(|n| MatchResult { number: Some(n) })
+}
 
 /// Rule: `S2`-style season markers.
 pub(crate) fn match_season_s_number(name: &str) -> Option<MatchResult> {
@@ -174,5 +186,16 @@ pub(crate) fn strip_season_markers(name: &str) -> String {
         name.trim().to_string()
     } else {
         cleaned
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn matches_sxxexx_season() {
+        let m = match_season_episode("Show S02E01 [1080p].mkv").unwrap();
+        assert_eq!(m.number, Some(2));
     }
 }

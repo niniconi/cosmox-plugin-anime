@@ -195,6 +195,15 @@ impl FromStr for Gender {
     }
 }
 
+/// Stable origin identifier for a reconstructed virtual container. The host
+/// uses this key to recognize the same series/season across scans even when
+/// display names change or node handles are reassigned.
+#[derive(Debug, Default, Serialize, Deserialize, MetadataExtend)]
+#[extend(key = "cosmox")]
+pub struct OriginKey {
+    pub origin_key: String,
+}
+
 // Anime shared structures (key prefix `anime`).
 
 #[derive(Debug, Default, Serialize, Deserialize, MetadataExtend)]

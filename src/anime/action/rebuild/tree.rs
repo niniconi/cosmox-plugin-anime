@@ -6,7 +6,7 @@ use cosmox_api::metadata::MetadataType;
 
 use crate::anime::action::matcher::{ExtraKind, extra_bucket_name, extra_kind_str};
 use crate::anime::action::rebuild::model::{ExtraItem, ParsedFile, ParsedSeries};
-use crate::anime::define::Episode;
+use crate::anime::define::{Episode, OriginKey};
 
 /// Read the node's `file:` url and push it into `data_file_map_id`, so the
 /// host can resolve the file through path_mapping.
@@ -221,6 +221,12 @@ pub(crate) fn rebuild_series(
     else {
         return;
     };
+    view.write_extend(
+        &series_key,
+        OriginKey {
+            origin_key: format!("anime:series:{}", series.origin_key),
+        },
+    );
 
     // Split top-level extra dirs by season (inherited or anchored).
     let mut season_roots: BTreeMap<u32, Vec<usize>> = BTreeMap::new();
@@ -250,6 +256,12 @@ pub(crate) fn rebuild_series(
         else {
             continue;
         };
+        view.write_extend(
+            &season_key,
+            OriginKey {
+                origin_key: format!("anime:season:{}:{season_num}", series.origin_key),
+            },
+        );
         if let Some(bucket) = series.seasons.get(&season_num) {
             for f in &bucket.episodes {
                 view.move_node(&MetadataQuery::Id(f.id), &season_key);
@@ -279,7 +291,14 @@ pub(crate) fn rebuild_series(
                 .create_node(&season_key, "extras", MetadataType::Virtual)
                 .map(MetadataQuery::Id)
         {
-            rebuild_extras(view.clone(), path_mapping, &extras_key, series, &roots, &loose);
+            rebuild_extras(
+                view.clone(),
+                path_mapping,
+                &extras_key,
+                series,
+                &roots,
+                &loose,
+            );
             collect_extra_ids(series, &roots, &mut extra_dir_ids);
         }
     }
@@ -290,7 +309,14 @@ pub(crate) fn rebuild_series(
             .map(MetadataQuery::Id)
     {
         let loose: Vec<&ParsedFile> = series.loose_extras.iter().collect();
-        rebuild_extras(view.clone(), path_mapping, &extras_key, series, &series_roots, &loose);
+        rebuild_extras(
+            view.clone(),
+            path_mapping,
+            &extras_key,
+            series,
+            &series_roots,
+            &loose,
+        );
         collect_extra_ids(series, &series_roots, &mut extra_dir_ids);
     }
 
