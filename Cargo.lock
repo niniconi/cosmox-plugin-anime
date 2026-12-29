@@ -46,7 +46,7 @@ checksum = "3ded4057c258ba199e2d26386d3af3780957ecaee6c4ef4041c6b4b8b97c0b06"
 [[package]]
 name = "cosmox-api"
 version = "0.0.1"
-source = "git+https://github.com/niniconi/cosmox.git?branch=dev#eff3177e1a8bb4d201aabf3e7042d4d82998a494"
+source = "git+https://github.com/niniconi/cosmox.git?branch=dev#ccb0610b2b526124ff6774470babbe219b4a0c08"
 dependencies = [
  "anyhow",
  "bincode",
@@ -60,7 +60,7 @@ dependencies = [
 [[package]]
 name = "cosmox-macros"
 version = "0.0.1"
-source = "git+https://github.com/niniconi/cosmox.git?branch=dev#eff3177e1a8bb4d201aabf3e7042d4d82998a494"
+source = "git+https://github.com/niniconi/cosmox.git?branch=dev#ccb0610b2b526124ff6774470babbe219b4a0c08"
 dependencies = [
  "proc-macro2",
  "quote",
@@ -72,9 +72,19 @@ name = "cosmox-plugin-anime"
 version = "0.0.1"
 dependencies = [
  "cosmox-api",
+ "cosmox-sdui",
  "lazy-regex",
  "log",
  "regex",
+ "serde",
+ "serde_json",
+]
+
+[[package]]
+name = "cosmox-sdui"
+version = "0.0.1"
+source = "git+https://github.com/niniconi/cosmox.git?branch=dev#ccb0610b2b526124ff6774470babbe219b4a0c08"
+dependencies = [
  "serde",
  "serde_json",
 ]
