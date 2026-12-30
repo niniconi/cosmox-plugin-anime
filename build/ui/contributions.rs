@@ -20,5 +20,17 @@ pub fn manifest() -> Vec<UiContributionManifest> {
             document: "ui/footer.json".to_owned(),
             priority: 10,
         },
+        UiContributionManifest {
+            id: "anime_resource_detail_header".to_owned(),
+            slot: "resource.detail.header".to_owned(),
+            document: "ui/resource_detail_header.json".to_owned(),
+            priority: 10,
+        },
+        UiContributionManifest {
+            id: "anime_resource_detail_content".to_owned(),
+            slot: "resource.detail.content".to_owned(),
+            document: "ui/resource_detail_content.json".to_owned(),
+            priority: 10,
+        },
     ]
 }

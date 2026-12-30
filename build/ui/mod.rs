@@ -2,6 +2,8 @@ mod contributions;
 mod footer;
 mod header;
 mod library_view;
+mod resource_detail_content;
+mod resource_detail_header;
 mod writer;
 
 use std::{fs, path::Path};
@@ -25,6 +27,14 @@ pub fn generate() -> Result<(), Box<dyn std::error::Error>> {
     writer::write_json(
         &ui.join("footer.json"),
         serde_json::to_string_pretty(&footer::document())?,
+    )?;
+    writer::write_json(
+        &ui.join("resource_detail_header.json"),
+        serde_json::to_string_pretty(&resource_detail_header::document())?,
+    )?;
+    writer::write_json(
+        &ui.join("resource_detail_content.json"),
+        serde_json::to_string_pretty(&resource_detail_content::document())?,
     )?;
     writer::write_json(
         &ui.join("contributions.json"),
