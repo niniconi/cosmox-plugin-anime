@@ -2,29 +2,29 @@ use cosmox_sdui::prelude::*;
 
 pub fn document() -> UiDocument {
     UiDocument::v1(
-        Column::new()
-            .padding(bind("/context/layout/header_padding"))
-            .spacing(8.0)
-            .cross_axis_alignment(CrossAxisAlignment::Start)
-            .child(
-                Image::new(bind("/context/resource/cover_file_map_id"))
-                    .width(100.0)
-                    .height(133.0)
-                    .fit(ImageFit::Cover),
+        PageHeader::new(bind("/context/metadata/name"))
+            .media(bind("/context/resource/cover_file_map_id"))
+            .slot_node(
+                "subtitle",
+                Flex::row()
+                    .gap(8.0)
+                    .child(
+                        Text::new(bind("/context/metadata/extend_json/anime:platform"))
+                            .role(Typography::Body)
+                            .style(UiStyle::new().color("on_surface_variant")),
+                    )
+                    .child(
+                        Text::new(bind("/context/metadata/extend_json/anime:eps"))
+                            .role(Typography::Body)
+                            .style(UiStyle::new().color("on_surface_variant")),
+                    )
+                    .child(
+                        Text::new(bind("/context/metadata/extend_json/anime:start_date"))
+                            .role(Typography::Body)
+                            .style(UiStyle::new().color("on_surface_variant")),
+                    ),
             )
-            .child(
-                Text::new(bind("/context/resource/name"))
-                    .style(TextStyle::Headline)
-                    .max_lines(2),
-            )
-            .child(
-                Text::new(bind("/context/metadata/extend_json/anime:rating"))
-                    .style(TextStyle::Label),
-            )
-            .child(
-                Text::new(bind("/context/resource/description"))
-                    .style(TextStyle::Caption)
-                    .max_lines(3),
-            ),
+            .badge(bind("/context/metadata/extend_json/anime:rating"))
+            .style(UiStyle::new().padding(bind("/context/layout/header_padding"))),
     )
 }

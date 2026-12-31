@@ -5,6 +5,6 @@ pub fn document() -> UiDocument {
         Section::new()
             .title("Anime")
             .subtitle(bind("/context/library/description"))
-            .child(Row::new().spacing(8.0).child(Badge::new("Library"))),
+            .child(Flex::row().gap(8.0).child(Badge::new("Library"))),
     )
 }

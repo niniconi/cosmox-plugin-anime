@@ -9,26 +9,24 @@ pub fn document() -> UiDocument {
     UiDocument::v1(
         Stack::new()
             .child(
-                Column::new()
-                    .cross_axis_alignment(CrossAxisAlignment::Stretch)
-                    .spacing(12.0)
-                    .padding(EdgeInsets::ltrb(0.0, 0.0, 40.0, 0.0))
+                Container::new()
                     .child(
-                        Grid::new(bind("/context/all_resources"))
+                        Collection::new(bind("/context/all_resources"))
                             .filter("level", 1)
-                            .max_cross_axis_extent(180.0)
-                            .main_axis_extent(290.0)
-                            .cross_axis_spacing(12.0)
-                            .main_axis_spacing(16.0)
-                            .padding(0.0)
+                            .layout(CollectionLayout::Grid)
+                            .variant(CollectionVariant::Card)
                             .empty_text(bind("/context/labels.empty"))
                             .template(
-                                Card::new(bind("/item/name"))
+                                Item::new(bind("/item/name"))
                                     .subtitle(bind("/item/description"))
-                                    .cover(bind("/item/cover"))
-                                    .cover_height(190.0)
+                                    .media(bind("/item/cover"))
                                     .on_tap(open_resource(bind("/item/rid"))),
                             ),
+                    )
+                    .style(
+                        UiStyle::new()
+                            .padding(Insets::ltrb(0.0, 0.0, 40.0, 0.0))
+                            .gap(12.0),
                     ),
             )
             .child(AlphabetIndex::new(LETTERS).direction(Direction::Vertical)),
